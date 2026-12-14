@@ -1,28 +1,40 @@
 import { useEffect, useRef, useState } from 'react'
 import { fetchUserRepos, GitHubApiError } from './api/github'
+import type { AlertContent } from './components/Alert'
 import { RepoList } from './components/RepoList'
 import { SearchForm } from './components/SearchForm'
 import type { GitHubRepo } from './types'
+import { checkUsername, normalizeUsername } from './username'
 
 type State =
   | { status: 'idle' }
   | { status: 'loading'; username: string }
   | { status: 'success'; username: string; repos: GitHubRepo[] }
-  | { status: 'error'; message: string }
+  // `invalid` = the problem is what was typed, so the field gets highlighted.
+  | { status: 'error'; alert: AlertContent; invalid: boolean }
 
-function errorMessage(error: unknown, username: string): string {
-  if (!(error instanceof GitHubApiError)) return 'Algo deu errado. Tente novamente.'
+const EMPTY_ALERT: AlertContent = { title: 'Digite um nome de usuário do GitHub para gerar a timeline.' }
+
+function invalidFormatAlert(username: string): AlertContent {
+  return {
+    title: `“${username}” não é um nome de usuário válido do GitHub.`,
+    detail: 'Use apenas letras, números e hífens (sem hífen no início ou no fim), com até 39 caracteres.',
+  }
+}
+
+function apiErrorAlert(error: unknown, username: string): AlertContent {
+  if (!(error instanceof GitHubApiError)) return { title: 'Algo deu errado. Tente novamente.' }
   switch (error.kind) {
     case 'not-found':
-      return `Não encontramos "${username}" no GitHub. Confira a grafia e tente de novo.`
+      return { title: `Não encontramos “${username}” no GitHub. Confira a grafia e tente de novo.` }
     case 'rate-limit':
-      return 'Muitas buscas em pouco tempo. Tente novamente em alguns minutos.'
+      return { title: 'Muitas buscas em pouco tempo. Tente novamente em alguns minutos.' }
     case 'timeout':
-      return 'O GitHub demorou demais para responder. Tente novamente.'
+      return { title: 'O GitHub demorou demais para responder. Tente novamente.' }
     case 'network':
-      return 'Não foi possível conectar ao GitHub. Verifique sua conexão.'
+      return { title: 'Não foi possível conectar ao GitHub. Verifique sua conexão.' }
     default:
-      return error.message
+      return { title: error.message }
   }
 }
 
@@ -32,9 +44,16 @@ export default function App() {
 
   useEffect(() => () => inFlight.current?.abort(), [])
 
-  async function handleSearch(username: string) {
-    if (!username) {
-      setState({ status: 'error', message: 'Digite um nome de usuário do GitHub para gerar a timeline.' })
+  async function handleSearch(input: string) {
+    const username = normalizeUsername(input)
+    const check = checkUsername(username)
+    if (check !== 'ok') {
+      inFlight.current?.abort()
+      setState({
+        status: 'error',
+        alert: check === 'empty' ? EMPTY_ALERT : invalidFormatAlert(username),
+        invalid: true,
+      })
       return
     }
 
@@ -50,10 +69,17 @@ export default function App() {
       setState({ status: 'success', username, repos })
     } catch (error) {
       if (controller.signal.aborted && !(error instanceof GitHubApiError)) return
-      setState({ status: 'error', message: errorMessage(error, username) })
+      const invalid = error instanceof GitHubApiError && error.kind === 'not-found'
+      setState({ status: 'error', alert: apiErrorAlert(error, username), invalid })
     } finally {
       if (inFlight.current === controller) inFlight.current = null
     }
+  }
+
+  let alert: AlertContent | undefined
+  if (state.status === 'error') alert = state.alert
+  if (state.status === 'success' && state.repos.length === 0) {
+    alert = { title: `“${state.username}” ainda não tem repositórios públicos para exibir.`, tone: 'info' }
   }
 
   return (
@@ -69,7 +95,12 @@ export default function App() {
             Digite um nome de usuário e gere uma timeline com todos os repositórios públicos: nome, data de
             criação e descrição.
           </p>
-          <SearchForm loading={state.status === 'loading'} onSearch={handleSearch} />
+          <SearchForm
+            loading={state.status === 'loading'}
+            onSearch={handleSearch}
+            alert={alert}
+            invalid={state.status === 'error' && state.invalid}
+          />
         </section>
 
         <section className="results" aria-live="polite">
@@ -77,22 +108,14 @@ export default function App() {
           {state.status === 'loading' && (
             <p className="placeholder">Buscando repositórios públicos de @{state.username}…</p>
           )}
-          {state.status === 'error' && (
-            <p className="alert" role="alert">
-              {state.message}
-            </p>
+          {state.status === 'success' && state.repos.length > 0 && (
+            <>
+              <h2 className="results__title">
+                @{state.username} · {state.repos.length} repositórios públicos
+              </h2>
+              <RepoList repos={state.repos} />
+            </>
           )}
-          {state.status === 'success' &&
-            (state.repos.length === 0 ? (
-              <p className="placeholder">"{state.username}" ainda não tem repositórios públicos para exibir.</p>
-            ) : (
-              <>
-                <h2 className="results__title">
-                  @{state.username} · {state.repos.length} repositórios públicos
-                </h2>
-                <RepoList repos={state.repos} />
-              </>
-            ))}
         </section>
       </main>
 
