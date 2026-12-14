@@ -1,4 +1,4 @@
-import type { GitHubRepo } from '../types'
+import type { GitHubRepo, GitHubUser } from '../types'
 
 const API_BASE = 'https://api.github.com'
 export const DEFAULT_TIMEOUT_MS = 10_000
@@ -24,13 +24,13 @@ interface FetchOptions {
 }
 
 /**
- * Fetches up to 100 public repositories of a GitHub user.
- * Aborts with a `timeout` error if the API does not answer within `timeoutMs`.
+ * GET on the GitHub API with a timeout. Maps HTTP/network failures to `GitHubApiError`.
  */
-export async function fetchUserRepos(
+async function getJson<T>(
+  path: string,
   username: string,
-  { timeoutMs = DEFAULT_TIMEOUT_MS, signal }: FetchOptions = {},
-): Promise<GitHubRepo[]> {
+  { timeoutMs = DEFAULT_TIMEOUT_MS, signal }: FetchOptions,
+): Promise<T> {
   const controller = new AbortController()
   let timedOut = false
   const timer = setTimeout(() => {
@@ -40,10 +40,8 @@ export async function fetchUserRepos(
   const onCallerAbort = () => controller.abort()
   signal?.addEventListener('abort', onCallerAbort, { once: true })
 
-  const url = `${API_BASE}/users/${encodeURIComponent(username)}/repos?per_page=100`
-
   try {
-    const response = await fetch(url, {
+    const response = await fetch(`${API_BASE}${path}`, {
       signal: controller.signal,
       headers: { Accept: 'application/vnd.github+json' },
     })
@@ -58,7 +56,7 @@ export async function fetchUserRepos(
       throw new GitHubApiError('unknown', `Erro ${response.status} ao consultar o GitHub.`, response.status)
     }
 
-    return (await response.json()) as GitHubRepo[]
+    return (await response.json()) as T
   } catch (error) {
     if (error instanceof GitHubApiError) throw error
     if (timedOut) {
@@ -71,4 +69,17 @@ export async function fetchUserRepos(
     clearTimeout(timer)
     signal?.removeEventListener('abort', onCallerAbort)
   }
+}
+
+/**
+ * Fetches up to 100 public repositories of a GitHub user.
+ * Aborts with a `timeout` error if the API does not answer within `timeoutMs`.
+ */
+export function fetchUserRepos(username: string, options: FetchOptions = {}): Promise<GitHubRepo[]> {
+  return getJson<GitHubRepo[]>(`/users/${encodeURIComponent(username)}/repos?per_page=100`, username, options)
+}
+
+/** Fetches the public profile (avatar, name) of a GitHub user. */
+export function fetchUserProfile(username: string, options: FetchOptions = {}): Promise<GitHubUser> {
+  return getJson<GitHubUser>(`/users/${encodeURIComponent(username)}`, username, options)
 }
