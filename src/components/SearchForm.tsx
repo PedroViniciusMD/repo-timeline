@@ -32,7 +32,7 @@ export function SearchForm({ loading, onSearch, alert, invalid = false }: Search
           type="text"
           value={username}
           onChange={(e) => setUsername(limitUsernameInput(e.target.value))}
-          placeholder="octocat"
+          placeholder="PedroViniciusMD"
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
