@@ -155,9 +155,40 @@ h3 {
   margin-top: 40px;
 }
 
-.results__title {
-  font-size: 1.125rem;
-  margin-bottom: 16px;
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.profile__avatar {
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+}
+
+.profile__info {
+  min-width: 0;
+}
+
+.profile__name {
+  font-size: 1.25rem;
+  word-break: break-word;
+}
+
+.profile__meta {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+}
+
+.profile__meta a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.profile__meta a:hover {
+  text-decoration: underline;
 }
 
 .placeholder {

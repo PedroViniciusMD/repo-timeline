@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { fetchUserRepos, GitHubApiError } from './api/github'
+import { fetchUserProfile, fetchUserRepos, GitHubApiError } from './api/github'
 import type { AlertContent } from './components/Alert'
+import { ProfileHeader } from './components/ProfileHeader'
 import { RepoList } from './components/RepoList'
 import { SearchForm } from './components/SearchForm'
-import type { GitHubRepo } from './types'
+import type { GitHubRepo, GitHubUser } from './types'
 import { checkUsername, normalizeUsername } from './username'
 
 type State =
   | { status: 'idle' }
   | { status: 'loading'; username: string }
-  | { status: 'success'; username: string; repos: GitHubRepo[] }
+  | { status: 'success'; username: string; user: GitHubUser; repos: GitHubRepo[] }
   // `invalid` = the problem is what was typed, so the field gets highlighted.
   | { status: 'error'; alert: AlertContent; invalid: boolean }
 
@@ -63,10 +64,13 @@ export default function App() {
     setState({ status: 'loading', username })
 
     try {
-      const repos = await fetchUserRepos(username, { signal: controller.signal })
+      const [user, repos] = await Promise.all([
+        fetchUserProfile(username, { signal: controller.signal }),
+        fetchUserRepos(username, { signal: controller.signal }),
+      ])
       if (controller.signal.aborted) return // a newer search replaced this one
       repos.sort((a, b) => b.created_at.localeCompare(a.created_at))
-      setState({ status: 'success', username, repos })
+      setState({ status: 'success', username, user, repos })
     } catch (error) {
       if (controller.signal.aborted && !(error instanceof GitHubApiError)) return
       const invalid = error instanceof GitHubApiError && error.kind === 'not-found'
@@ -108,12 +112,10 @@ export default function App() {
           {state.status === 'loading' && (
             <p className="placeholder">Buscando repositórios públicos de @{state.username}…</p>
           )}
-          {state.status === 'success' && state.repos.length > 0 && (
+          {state.status === 'success' && (
             <>
-              <h2 className="results__title">
-                @{state.username} · {state.repos.length} repositórios públicos
-              </h2>
-              <RepoList repos={state.repos} />
+              <ProfileHeader user={state.user} repos={state.repos} />
+              {state.repos.length > 0 && <RepoList repos={state.repos} />}
             </>
           )}
         </section>
