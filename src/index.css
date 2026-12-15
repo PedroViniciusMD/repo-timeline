@@ -402,8 +402,75 @@ h4 {
   border-top: 1px solid var(--border);
 }
 
-/* Narrow screens: single column with the line on the left (fine-tuned in the mobile task). */
+/* Short repo count label only exists on mobile. */
+.profile__count-short {
+  display: none;
+}
+
+/* Mobile (wireframe p. 6): single column with the line on the left, compact profile header. */
 @media (max-width: 640px) {
+  .topbar,
+  .footer {
+    padding: 12px 16px;
+  }
+
+  .content {
+    padding: 32px 16px;
+  }
+
+  .hero h1 {
+    font-size: 1.5rem;
+  }
+
+  .search__prefix {
+    padding: 0 8px;
+  }
+
+  .search__button {
+    padding: 0 16px;
+  }
+
+  .results {
+    margin-top: 32px;
+  }
+
+  .profile {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .profile__avatar {
+    width: 56px;
+    height: 56px;
+  }
+
+  .profile__count-long {
+    display: none;
+  }
+
+  .profile__count-short {
+    display: inline;
+  }
+
+  .timeline {
+    margin-top: 24px;
+  }
+
+  .timeline__header {
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: 20px;
+  }
+
+  .segmented {
+    display: flex;
+  }
+
+  .segmented__option {
+    flex: 1;
+    padding: 10px 12px;
+  }
+
   .timeline__years {
     --gutter: 28px;
   }
@@ -427,14 +494,12 @@ h4 {
     right: auto;
     left: calc(-1 * var(--gutter));
   }
-}
-
-@media (max-width: 480px) {
-  .hero h1 {
-    font-size: 1.5rem;
-  }
 
   .repo-card__description {
     -webkit-line-clamp: 3;
+  }
+
+  .repo-card__footer {
+    flex-wrap: wrap;
   }
 }

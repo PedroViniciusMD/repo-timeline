@@ -18,7 +18,10 @@ export function ProfileHeader({ user, repos }: ProfileHeaderProps) {
             @{user.login}
           </a>
           {' · '}
-          {count} {count === 1 ? 'repositório público' : 'repositórios públicos'}
+          {count}{' '}
+          {/* Full label on desktop, short one on mobile (toggled in CSS). */}
+          <span className="profile__count-long">{count === 1 ? 'repositório público' : 'repositórios públicos'}</span>
+          <span className="profile__count-short">{count === 1 ? 'repo público' : 'repos públicos'}</span>
         </p>
       </div>
     </header>
