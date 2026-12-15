@@ -69,7 +69,6 @@ export default function App() {
         fetchUserRepos(username, { signal: controller.signal }),
       ])
       if (controller.signal.aborted) return // a newer search replaced this one
-      repos.sort((a, b) => b.created_at.localeCompare(a.created_at))
       setState({ status: 'success', username, user, repos })
     } catch (error) {
       if (controller.signal.aborted && !(error instanceof GitHubApiError)) return
