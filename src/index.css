@@ -50,7 +50,8 @@ body {
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   color: var(--text-strong);
   margin: 0;
 }
@@ -237,12 +238,120 @@ h3 {
   font-size: 0.875rem;
 }
 
-.repo-list {
+.timeline {
+  margin-top: 32px;
+}
+
+.timeline__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.timeline__title {
+  font-size: 1.25rem;
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--text-strong);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.segmented__option {
+  padding: 6px 14px;
+  border: 0;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-strong);
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.segmented__option[aria-pressed='true'] {
+  color: var(--bg);
+  background: var(--text-strong);
+}
+
+.segmented__option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+.timeline__years,
+.timeline__repos {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 12px;
+}
+
+.timeline__years {
+  --gutter: 32px;
+  position: relative;
+}
+
+/* Central vertical line. */
+.timeline__years::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: var(--border);
+  transform: translateX(-50%);
+}
+
+.timeline__year-label {
+  position: relative;
+  width: fit-content;
+  margin: 8px auto 16px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875rem;
+  color: var(--bg);
+  background: var(--text-strong);
+}
+
+.timeline__year:first-child .timeline__year-label {
+  margin-top: 0;
+}
+
+.timeline__item {
+  position: relative;
+  width: calc(50% - var(--gutter));
+  margin-bottom: 16px;
+  background: var(--bg);
+}
+
+.timeline__item--right {
+  margin-left: calc(50% + var(--gutter));
+}
+
+/* Dot on the line, level with the repo name. */
+.timeline__item::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--text-strong);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.timeline__item--left::before {
+  right: calc(-1 * var(--gutter) - 7px);
+}
+
+.timeline__item--right::before {
+  left: calc(-1 * var(--gutter) - 7px);
 }
 
 .repo-card {
@@ -291,6 +400,33 @@ h3 {
   text-align: center;
   font-size: 0.875rem;
   border-top: 1px solid var(--border);
+}
+
+/* Narrow screens: single column with the line on the left (fine-tuned in the mobile task). */
+@media (max-width: 640px) {
+  .timeline__years {
+    --gutter: 28px;
+  }
+
+  .timeline__years::before {
+    left: 7px;
+  }
+
+  .timeline__year-label {
+    margin-left: 0;
+  }
+
+  .timeline__item,
+  .timeline__item--right {
+    width: auto;
+    margin-left: var(--gutter);
+  }
+
+  .timeline__item--left::before,
+  .timeline__item--right::before {
+    right: auto;
+    left: calc(-1 * var(--gutter));
+  }
 }
 
 @media (max-width: 480px) {
