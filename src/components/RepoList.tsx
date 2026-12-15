@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { GitHubRepo } from '../types'
 
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
@@ -9,6 +9,9 @@ const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
   { value: 'newest', label: 'Mais recentes' },
   { value: 'oldest', label: 'Mais antigos' },
 ]
+
+/** On mobile, "Mais recentes" starts with only this many years; the rest sit behind "Mostrar anos anteriores". */
+const MOBILE_VISIBLE_YEARS = 3
 
 interface YearGroup {
   year: number
@@ -39,6 +42,25 @@ interface RepoListProps {
 export function RepoList({ repos }: RepoListProps) {
   const [order, setOrder] = useState<SortOrder>('newest')
   const groups = useMemo(() => groupByYear(repos, order), [repos, order])
+  const [showOlder, setShowOlder] = useState(false)
+  const firstOlderYear = useRef<HTMLHeadingElement>(null)
+  const pendingFocus = useRef(false)
+
+  // Only the newest-first view is collapsed; "Mais antigos" is an explicit request for the old years.
+  const collapsible = order === 'newest' && !showOlder && groups.length > MOBILE_VISIBLE_YEARS
+
+  // The button disappears after expanding, so move focus to the first year it revealed.
+  useEffect(() => {
+    if (showOlder && pendingFocus.current) {
+      pendingFocus.current = false
+      firstOlderYear.current?.focus()
+    }
+  }, [showOlder])
+
+  function handleShowOlder() {
+    pendingFocus.current = true
+    setShowOlder(true)
+  }
 
   return (
     <section className="timeline" aria-labelledby="timeline-title">
@@ -61,10 +83,19 @@ export function RepoList({ repos }: RepoListProps) {
         </div>
       </div>
 
-      <ol className="timeline__years">
-        {groups.map((group) => (
-          <li key={group.year} className="timeline__year">
-            <h3 className="timeline__year-label">{group.year}</h3>
+      <ol id="timeline-years" className={`timeline__years${collapsible ? ' timeline__years--collapsed' : ''}`}>
+        {groups.map((group, index) => (
+          <li
+            key={group.year}
+            className={`timeline__year${index >= MOBILE_VISIBLE_YEARS ? ' timeline__year--older' : ''}`}
+          >
+            <h3
+              className="timeline__year-label"
+              ref={index === MOBILE_VISIBLE_YEARS ? firstOlderYear : undefined}
+              tabIndex={index === MOBILE_VISIBLE_YEARS ? -1 : undefined}
+            >
+              {group.year}
+            </h3>
             <ul className="timeline__repos">
               {group.repos.map((repo, i) => {
                 const side = (group.start + i) % 2 === 0 ? 'left' : 'right'
@@ -85,6 +116,18 @@ export function RepoList({ repos }: RepoListProps) {
             </ul>
           </li>
         ))}
+        {collapsible && (
+          <li className="timeline__more">
+            <button
+              type="button"
+              className="timeline__more-button"
+              aria-controls="timeline-years"
+              onClick={handleShowOlder}
+            >
+              Mostrar anos anteriores
+            </button>
+          </li>
+        )}
       </ol>
     </section>
   )
