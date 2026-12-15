@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { groupByYear, type SortOrder } from '../repos'
 import type { GitHubRepo } from '../types'
 
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
-
-type SortOrder = 'newest' | 'oldest'
 
 const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
   { value: 'newest', label: 'Mais recentes' },
@@ -12,28 +11,6 @@ const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
 
 /** On mobile, "Mais recentes" starts with only this many years; the rest sit behind "Mostrar anos anteriores". */
 const MOBILE_VISIBLE_YEARS = 3
-
-interface YearGroup {
-  year: number
-  repos: GitHubRepo[]
-  /** Position of the group's first repo in the whole timeline (cards alternate sides across years). */
-  start: number
-}
-
-/** Sorts by creation date and groups consecutive repos by the (local) year they were created. */
-function groupByYear(repos: GitHubRepo[], order: SortOrder): YearGroup[] {
-  const sorted = [...repos].sort((a, b) =>
-    order === 'newest' ? b.created_at.localeCompare(a.created_at) : a.created_at.localeCompare(b.created_at),
-  )
-  const groups: YearGroup[] = []
-  sorted.forEach((repo, i) => {
-    const year = new Date(repo.created_at).getFullYear()
-    const last = groups[groups.length - 1]
-    if (last && last.year === year) last.repos.push(repo)
-    else groups.push({ year, repos: [repo], start: i })
-  })
-  return groups
-}
 
 interface RepoListProps {
   repos: GitHubRepo[]
