@@ -358,6 +358,47 @@ h4 {
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: 8px;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+
+/* Scale from the side that touches the line, so the dot stays in place. */
+.timeline__item--left {
+  transform-origin: right 27px;
+}
+
+.timeline__item--right {
+  transform-origin: left 27px;
+}
+
+/* Slight zoom on mouse hover, while held down on touch screens (:active) and on keyboard focus. */
+@media (hover: hover) {
+  .repo-card:hover {
+    transform: scale(1.03);
+    border-color: var(--text);
+    box-shadow: 0 6px 16px rgb(0 0 0 / 0.12);
+  }
+}
+
+.repo-card:active,
+.repo-card:focus-within {
+  transform: scale(1.03);
+  border-color: var(--text);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .repo-card {
+    transition: none;
+  }
+
+  .repo-card:hover,
+  .repo-card:active,
+  .repo-card:focus-within {
+    transform: none;
+  }
 }
 
 .repo-card__name {
@@ -517,6 +558,7 @@ h4 {
   .timeline__item--right {
     width: auto;
     margin-left: var(--gutter);
+    transform-origin: left 27px;
   }
 
   .timeline__item--left::before,
