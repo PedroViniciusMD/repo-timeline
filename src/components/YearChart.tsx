@@ -1,10 +1,21 @@
-import { useMemo } from 'react'
+import { useMemo, useSyncExternalStore, type CSSProperties } from 'react'
 import { groupByYear } from '../repos'
 import type { GitHubRepo } from '../types'
 
 interface YearChartProps {
   repos: GitHubRepo[]
 }
+
+/** Same breakpoint as the mobile layout in `index.css`. */
+const MOBILE_QUERY = '(max-width: 640px)'
+
+function subscribeToMobile(onChange: () => void) {
+  const query = window.matchMedia(MOBILE_QUERY)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+
+const isMobile = () => window.matchMedia(MOBILE_QUERY).matches
 
 /** Bar chart with how many repos were created each year (years without repos show an empty bar). */
 export function YearChart({ repos }: YearChartProps) {
@@ -18,6 +29,10 @@ export function YearChart({ repos }: YearChartProps) {
   }, [repos])
 
   const max = Math.max(1, ...bars.map((bar) => bar.count))
+  // Mobile lists the newest year first (wireframe p. 6). Reordering here, not in CSS, keeps the
+  // screen reader order the same as the visual one.
+  const mobile = useSyncExternalStore(subscribeToMobile, isMobile)
+  const ordered = mobile ? [...bars].reverse() : bars
 
   return (
     <section className="year-chart" aria-labelledby="year-chart-title">
@@ -28,7 +43,7 @@ export function YearChart({ repos }: YearChartProps) {
         <span className="year-chart__total">Total: {repos.length}</span>
       </div>
       <ol className="year-chart__bars">
-        {bars.map((bar) => (
+        {ordered.map((bar) => (
           <li
             key={bar.year}
             className="year-chart__bar"
@@ -36,7 +51,8 @@ export function YearChart({ repos }: YearChartProps) {
           >
             <div className="year-chart__track" aria-hidden="true">
               <span className="year-chart__count">{bar.count}</span>
-              <span className="year-chart__fill" style={{ height: `${(bar.count / max) * 100}%` }} />
+              {/* `--share` sizes the bar: height on desktop (vertical bars), width on mobile (horizontal bars). */}
+              <span className="year-chart__fill" style={{ '--share': bar.count / max } as CSSProperties} />
             </div>
             <span className="year-chart__year" aria-hidden="true">
               {bar.year}

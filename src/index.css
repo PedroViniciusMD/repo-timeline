@@ -344,6 +344,7 @@ h4 {
 .year-chart__fill {
   flex-shrink: 0;
   width: 100%;
+  height: calc(var(--share) * 100%);
   max-width: 64px;
   min-height: 2px;
   border-radius: 4px 4px 0 0;
@@ -631,6 +632,77 @@ h4 {
   .profile__avatar {
     width: 56px;
     height: 56px;
+  }
+
+  /* Copiar link goes on its own full-width row below the avatar and name. */
+  .profile {
+    flex-wrap: wrap;
+  }
+
+  .profile__actions {
+    flex-basis: 100%;
+  }
+
+  .profile__actions .button {
+    flex: 1;
+    justify-content: center;
+    padding: 10px 14px;
+  }
+
+  /* Horizontal bars (wireframe p. 6): "ano  [barra]  n". YearChart puts the newest year first. */
+  .year-chart {
+    padding: 16px;
+  }
+
+  .year-chart__bars {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .year-chart__bar {
+    display: grid;
+    grid-template-columns: 3rem 1fr 2rem;
+    align-items: center;
+    column-gap: 12px;
+  }
+
+  /* Light background track behind the fill, sharing the middle column. */
+  .year-chart__bar::before {
+    content: '';
+    grid-row: 1;
+    grid-column: 2;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--surface);
+  }
+
+  .year-chart__track {
+    display: contents;
+  }
+
+  .year-chart__year {
+    grid-row: 1;
+    grid-column: 1;
+    margin: 0;
+  }
+
+  .year-chart__fill {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: start;
+    width: calc(var(--share) * 100%);
+    max-width: none;
+    height: 12px;
+    min-height: 0;
+    min-width: 2px;
+    border-radius: 999px;
+  }
+
+  .year-chart__count {
+    grid-row: 1;
+    grid-column: 3;
+    justify-self: end;
+    margin: 0;
   }
 
   .profile__count-long {
