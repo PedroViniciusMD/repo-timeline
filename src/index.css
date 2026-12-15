@@ -545,6 +545,11 @@ h4 {
   font-size: 0.875rem;
 }
 
+.repo-card__language--none {
+  /* Faded but still ~4.6:1 contrast in both themes, since it mixes the current theme's colors. */
+  color: color-mix(in srgb, var(--text) 86%, var(--bg));
+}
+
 .repo-card__link {
   color: var(--accent);
   text-decoration: none;

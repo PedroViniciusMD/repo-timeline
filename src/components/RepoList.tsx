@@ -82,7 +82,11 @@ export function RepoList({ repos }: RepoListProps) {
                     <p className="repo-card__date">Criado em {dateFormatter.format(new Date(repo.created_at))}</p>
                     {repo.description && <p className="repo-card__description">{repo.description}</p>}
                     <div className="repo-card__footer">
-                      {repo.language && <span className="repo-card__language">● {repo.language}</span>}
+                      {repo.language ? (
+                        <span className="repo-card__language">● {repo.language}</span>
+                      ) : (
+                        <span className="repo-card__language repo-card__language--none">● Sem linguagem</span>
+                      )}
                       <a className="repo-card__link" href={repo.html_url} target="_blank" rel="noreferrer">
                         Ver no GitHub →
                       </a>
