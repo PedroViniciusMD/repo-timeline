@@ -9,10 +9,12 @@ interface SearchFormProps {
   alert?: AlertContent
   /** Highlights the field when the alert is about what was typed. */
   invalid?: boolean
+  /** Prefills the field (e.g. from a shared `?user=` link). */
+  initialUsername?: string
 }
 
-export function SearchForm({ loading, onSearch, alert, invalid = false }: SearchFormProps) {
-  const [username, setUsername] = useState('')
+export function SearchForm({ loading, onSearch, alert, invalid = false, initialUsername = '' }: SearchFormProps) {
+  const [username, setUsername] = useState(() => limitUsernameInput(initialUsername))
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

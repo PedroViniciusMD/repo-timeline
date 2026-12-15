@@ -4,6 +4,7 @@ import type { AlertContent } from './components/Alert'
 import { ProfileHeader } from './components/ProfileHeader'
 import { RepoList } from './components/RepoList'
 import { SearchForm } from './components/SearchForm'
+import { readUserParam, syncUserParam } from './share'
 import type { GitHubRepo, GitHubUser } from './types'
 import { checkUsername, normalizeUsername } from './username'
 
@@ -42,8 +43,17 @@ function apiErrorAlert(error: unknown, username: string): AlertContent {
 export default function App() {
   const [state, setState] = useState<State>({ status: 'idle' })
   const inFlight = useRef<AbortController | null>(null)
+  // Read once: the username from a shared link (`?user=NOME`) prefills the field and runs the search.
+  const [initialUser] = useState(() => readUserParam()?.trim() ?? '')
 
   useEffect(() => () => inFlight.current?.abort(), [])
+
+  useEffect(() => {
+    if (initialUser) void handleSearch(initialUser)
+    // Only on the first load; later searches come from the form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
 
   async function handleSearch(input: string) {
     const username = normalizeUsername(input)
@@ -61,6 +71,7 @@ export default function App() {
     inFlight.current?.abort()
     const controller = new AbortController()
     inFlight.current = controller
+    syncUserParam(username)
     setState({ status: 'loading', username })
 
     try {
@@ -94,13 +105,11 @@ export default function App() {
       <main className="content">
         <section className="hero">
           <h1>Sua história no GitHub, em uma linha do tempo</h1>
-          <p>
-            Digite um nome de usuário e gere uma timeline com todos os repositórios públicos: nome, data de
-            criação e descrição.
-          </p>
+          <p>Digite um nome de usuário e gere uma timeline com todos os repositórios públicos.</p>
           <SearchForm
             loading={state.status === 'loading'}
             onSearch={handleSearch}
+            initialUsername={initialUser}
             alert={alert}
             invalid={state.status === 'error' && state.invalid}
           />
