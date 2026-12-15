@@ -4,6 +4,7 @@ import type { AlertContent } from './components/Alert'
 import { ProfileHeader } from './components/ProfileHeader'
 import { RepoList } from './components/RepoList'
 import { SearchForm } from './components/SearchForm'
+import { YearChart } from './components/YearChart'
 import { readUserParam, syncUserParam } from './share'
 import type { GitHubRepo, GitHubUser } from './types'
 import { checkUsername, normalizeUsername } from './username'
@@ -123,7 +124,12 @@ export default function App() {
           {state.status === 'success' && (
             <>
               <ProfileHeader user={state.user} repos={state.repos} />
-              {state.repos.length > 0 && <RepoList repos={state.repos} />}
+              {state.repos.length > 0 && (
+                <>
+                  <YearChart repos={state.repos} />
+                  <RepoList repos={state.repos} />
+                </>
+              )}
             </>
           )}
         </section>
