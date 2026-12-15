@@ -5,6 +5,20 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GitHub Timeline</title>
+    <script>
+      // Aplica o tema antes da primeira pintura para não piscar o tema errado.
+      // Mesma chave e mesma regra de src/theme.ts: escolha salva ou, sem ela, o tema do sistema.
+      ;(function () {
+        var theme = null
+        try {
+          theme = localStorage.getItem('repo-timeline-theme')
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        document.documentElement.dataset.theme = theme
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

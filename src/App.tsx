@@ -4,6 +4,7 @@ import type { AlertContent } from './components/Alert'
 import { ProfileHeader } from './components/ProfileHeader'
 import { RepoList } from './components/RepoList'
 import { SearchForm } from './components/SearchForm'
+import { ThemeToggle } from './components/ThemeToggle'
 import { YearChart } from './components/YearChart'
 import { readUserParam, syncUserParam } from './share'
 import type { GitHubRepo, GitHubUser } from './types'
@@ -101,6 +102,7 @@ export default function App() {
     <div className="page">
       <header className="topbar">
         <span className="topbar__brand">GitHub Timeline</span>
+        <ThemeToggle />
       </header>
 
       <main className="content">
